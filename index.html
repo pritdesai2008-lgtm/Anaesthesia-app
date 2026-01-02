@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hospital Receipt</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#f4f6f9;
+  margin:0;
+  padding:20px;
+}
+button{
+  padding:12px 18px;
+  font-size:15px;
+  background:#0d6efd;
+  color:#fff;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  margin:6px 4px;
+}
+input{
+  width:100%;
+  padding:8px;
+  margin:6px 0;
+}
+
+/* RECEIPT */
+#receipt{
+  background:#fff;
+  border:1px solid #000;
+  padding:20px;
+  max-width:800px;
+  margin:auto;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+}
+.header img{
+  max-height:70px;
+}
+.footer{
+  text-align:center;
+  font-size:13px;
+  margin-top:15px;
+}
+
+/* PRINT */
+@media print{
+  body *{visibility:hidden;}
+  #receipt, #receipt *{visibility:visible;}
+  #receipt{position:absolute;left:0;top:0;width:100%;}
+  button, .form{display:none;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="form">
+  <input type="text" id="patient" placeholder="Patient Name">
+  <input type="number" id="age" placeholder="Age">
+  <input type="text" id="sex" placeholder="Sex">
+  <input type="number" id="amount" placeholder="Amount (₹)">
+  <button onclick="generate()">Generate Receipt</button>
+  <button onclick="window.print()">🖨️ Print PDF</button>
+  <button onclick="shareWhatsApp()">📲 Share WhatsApp</button>
+</div>
+
+<div id="receipt">
+  <div class="header">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg">
+    <h2>ABC Hospital</h2>
+    <p>Kolhapur, Maharashtra</p>
+  </div>
+
+  <hr>
+
+  <p><b>Receipt No:</b> <span id="rno"></span></p>
+  <p><b>Date:</b> <span id="date"></span></p>
+  <p><b>Patient:</b> <span id="pname"></span></p>
+  <p><b>Age / Sex:</b> <span id="page"></span> / <span id="psex"></span></p>
+
+  <hr>
+
+  <p><b>Amount:</b> ₹ <span id="amt"></span></p>
+  <p><b>Amount in Words:</b><br>
+    <span id="words"></span>
+  </p>
+
+  <div style="text-align:center;margin-top:10px;">
+    <img id="qr" width="120">
+  </div>
+
+  <hr>
+
+  <p>
+    <b>Anaesthetist:</b> Dr. Pritam Desai<br>
+    <b>Reg No:</b> XXXXX
+  </p>
+
+  <div class="footer">
+    This is a computer generated receipt
+  </div>
+</div>
+
+<script>
+/* SERIAL NUMBER */
+let serial = localStorage.getItem("serial") || 1000;
+serial++;
+localStorage.setItem("serial", serial);
+document.getElementById("rno").innerText = "R-" + serial;
+
+/* DATE */
+document.getElementById("date").innerText =
+  new Date().toLocaleDateString();
+
+/* GENERATE */
+function generate(){
+  let amt = document.getElementById("amount").value;
+  document.getElementById("pname").innerText =
+    document.getElementById("patient").value;
+  document.getElementById("page").innerText =
+    document.getElementById("age").value;
+  document.getElementById("psex").innerText =
+    document.getElementById("sex").value;
+  document.getElementById("amt").innerText = amt;
+  document.getElementById("words").innerText = toWords(amt);
+  document.getElementById("qr").src =
+    "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=Receipt%20"+serial+"%20Rs%20"+amt;
+}
+
+/* AMOUNT TO WORDS (INDIAN) */
+function toWords(num){
+  const a = ["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten",
+  "Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+  const b = ["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+  if(num==0) return "Zero Rupees Only";
+  function n2w(n){
+    if(n<20) return a[n];
+    if(n<100) return b[Math.floor(n/10)]+" "+a[n%10];
+    if(n<1000) return a[Math.floor(n/100)]+" Hundred "+n2w(n%100);
+    if(n<100000) return n2w(Math.floor(n/1000))+" Thousand "+n2w(n%1000);
+    return n2w(Math.floor(n/100000))+" Lakh "+n2w(n%100000);
+  }
+  return n2w(num)+" Rupees Only";
+}
+
+/* WHATSAPP */
+function shareWhatsApp(){
+  let text = "Hospital Receipt\nReceipt No: R-"+serial+"\nAmount: ₹"+
+    document.getElementById("amt").innerText;
+  window.open("https://wa.me/?text="+encodeURIComponent(text));
+}
+</script>
+
+</body>
+</html>
